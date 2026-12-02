@@ -12,7 +12,8 @@ find_package(spdlog CONFIG REQUIRED)
 add_library(sentinel_core STATIC
     src/hasher.cpp
     src/scanner.cpp
-    src/baseline.cpp)
+    src/baseline.cpp
+    src/comparer.cpp)
 
 target_include_directories(sentinel_core PUBLIC include)
 target_link_libraries(sentinel_core PUBLIC

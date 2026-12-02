@@ -32,4 +32,30 @@ void save_baseline(const Snapshot& snap, const fs::path& root,
     out << j.dump(2);
 }
 
+Snapshot load_baseline(const fs::path& in_file) {
+    std::ifstream in(in_file);
+    if (!in) throw std::runtime_error("Cannot open baseline: " + in_file.string());
+
+    nlohmann::json j;
+    try {
+        in >> j;
+    } catch (const nlohmann::json::parse_error& e) {
+        throw std::runtime_error(std::string("Baseline is corrupted: ") + e.what());
+    }
+
+    Snapshot snap;
+    try {
+        for (const auto& [path, rec] : j.at("files").items()) {
+            FileRecord r;
+            r.sha256 = rec.at("sha256").get<std::string>();
+            r.size = rec.at("size").get<std::uintmax_t>();
+            r.mtime = rec.at("mtime").get<std::int64_t>();
+            snap[path] = r;
+        }
+    } catch (const nlohmann::json::exception& e) {
+        throw std::runtime_error(std::string("Baseline has wrong format: ") + e.what());
+    }
+    return snap;
+}
+
 }  // namespace sentinel
